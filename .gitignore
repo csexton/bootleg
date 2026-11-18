@@ -5,6 +5,7 @@
 /doc/
 /.yardoc/
 /downloads/
+/batches/
 *.gem
 .DS_Store
 .rspec_status
