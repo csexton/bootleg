@@ -96,7 +96,8 @@ Original sound by Steven K. (TikTok)
 ```
 
 Your own sounds get no credit line. Sidecars downloaded before audio was
-recorded have no `Audio:` line, so check those by hand. Review and edit the CSV
+recorded have no `Audio:` line; refresh them with `bootleg tiktok download
+--force URL` before building the schedule. Review and edit the CSV
 before uploading.
 
 ### 3. Upload

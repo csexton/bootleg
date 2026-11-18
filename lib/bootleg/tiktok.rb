@@ -11,6 +11,7 @@ require_relative "tiktok/downloader"
 require_relative "tiktok/processor"
 require_relative "tiktok/profile_extractor"
 require_relative "tiktok/sidecar"
+require_relative "tiktok/archive"
 require_relative "tiktok/cli"
 
 module Bootleg

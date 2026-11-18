@@ -1,7 +1,7 @@
 RSpec.describe Bootleg::Tiktok::CLI do
   let(:video_url)   { "https://www.tiktok.com/@someuser/video/123" }
   let(:profile_url) { "https://www.tiktok.com/@someuser" }
-  let(:processor)   { instance_double(Bootleg::Tiktok::Processor, process: nil) }
+  let(:processor)   { instance_double(Bootleg::Tiktok::Processor, process: :downloaded) }
 
   subject(:cli) { described_class.new }
 
@@ -43,10 +43,37 @@ RSpec.describe Bootleg::Tiktok::CLI do
                                          "Completed with 2 error(s)")
     end
 
-    it "points profile URLs at the list command" do
+    it "downloads a profile's newest posts" do
+      other = "https://www.tiktok.com/@someuser/video/456"
+      allow(Bootleg::Tiktok::ProfileExtractor).to receive(:extract)
+        .with(profile_url, pages: 2).and_return([video_url, other])
+
+      expect(cli.start(["download", "--output-dir", output_dir, "--pages", "2", profile_url])).to eq(0)
+      expect(processor).to have_received(:process).with(video_url)
+      expect(processor).to have_received(:process).with(other)
+    end
+
+    it "fails a profile with no posts" do
+      allow(Bootleg::Tiktok::ProfileExtractor).to receive(:extract).and_return([])
+
       expect(cli.start(["download", "--output-dir", output_dir, profile_url])).to eq(1)
-      expect(processor).not_to have_received(:process)
-      expect(captured_stderr).to include("use `bootleg tiktok list`")
+      expect(captured_stderr).to include("No videos found", "Completed with 1 error(s)")
+    end
+
+    it "skips archived posts by default, without pausing for them" do
+      allow(processor).to receive(:process).and_return(:skipped, :skipped, :downloaded, :downloaded)
+      urls = (1..4).map { |n| "https://www.tiktok.com/@someuser/video/#{n}" }
+
+      expect(cli.start(["download", "--output-dir", output_dir, *urls])).to eq(0)
+      expect(Bootleg::Tiktok::Processor).to have_received(:new)
+        .with(anything, archive: kind_of(Bootleg::Tiktok::Archive), force: nil)
+      expect(cli).to have_received(:pause).once
+      expect(captured_stderr).to include("2 downloaded, 2 already downloaded (use --force to refresh them)")
+    end
+
+    it "passes --force through" do
+      expect(cli.start(["download", "--output-dir", output_dir, "--force", video_url])).to eq(0)
+      expect(Bootleg::Tiktok::Processor).to have_received(:new).with(anything, archive: anything, force: true)
     end
   end
 

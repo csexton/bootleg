@@ -211,3 +211,17 @@ RSpec.describe Bootleg::Tiktok::Downloader do
     end
   end
 end
+
+RSpec.describe Bootleg::Tiktok::Downloader, "#save_video with base:" do
+  subject(:downloader) { described_class.new(config) }
+
+  it "writes under the given name instead of one built from the caption" do
+    allow(downloader).to receive(:write_binary) { |_, path, *| File.write(path, "video") }
+    base = File.join(output_dir, "kept-name")
+    data = { author_id: "u", author_name: "U", video_id: "1", create_time: 0,
+             video_url: "https://cdn/v.mp4", description: "A brand new caption" }
+
+    expect(downloader.save_video(data, "https://www.tiktok.com/@u/video/1", base: base)).to eq(base)
+    expect(files_in_output).to eq(%w[kept-name.mp4 kept-name.txt])
+  end
+end

@@ -19,6 +19,11 @@ module Bootleg
       rescue URI::InvalidURIError
         false
       end
+
+      # The post id in a full video or photo URL; nil for short (vm.) links.
+      def self.post_id(url)
+        url[%r{/(?:video|photo)/(\d+)}, 1]
+      end
     end
   end
 end

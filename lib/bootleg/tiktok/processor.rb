@@ -3,12 +3,20 @@ require "colorize"
 module Bootleg
   module Tiktok
     class Processor
-      def initialize(config)
+      # With an archive, posts already in it are skipped, or with force:
+      # re-downloaded over their existing files.
+      def initialize(config, archive: nil, force: false)
         @config     = config
         @downloader = Downloader.new(config)
+        @archive    = archive
+        @force      = force
       end
 
+      # Returns :downloaded, or :skipped when the post is already archived.
       def process(url)
+        id = UrlValidator.post_id(url)
+        return skip(url, id) if skip?(id)
+
         puts "\n=> Processing: #{url}".cyan
         if UrlValidator.photo?(url)
           process_photo(url)
@@ -30,7 +38,10 @@ module Bootleg
           data = normalize_api_video(ApiClient.fetch(url))
         end
 
-        @downloader.save_video(data, url)
+        id = data[:video_id]
+        return skip(url, id, announce: false) if skip?(id)
+
+        record(id, @downloader.save_video(data, url, base: existing_base(id)))
       end
 
       def process_photo(url)
@@ -39,7 +50,34 @@ module Bootleg
         images = Array(raw["images"]).map(&:to_s).reject(&:empty?)
         raise "API returned no images for #{url}" if images.empty?
 
-        @downloader.save_images(normalize_api_photo(raw), images, url)
+        data = normalize_api_photo(raw)
+        id   = data[:media_id]
+        return skip(url, id, announce: false) if skip?(id)
+
+        record(id, @downloader.save_images(data, images, url, base: existing_base(id)))
+      end
+
+      def skip?(id)
+        !@force && !id.to_s.empty? && @archive&.include?(id)
+      end
+
+      # Short links only reveal the id after the page is fetched, so their
+      # "Processing" line is already printed.
+      def skip(url, id, announce: true)
+        name = File.basename(@archive.base_for(id))
+        puts(announce ? "\n=> Already downloaded: #{url} (#{name})".white : "  Already downloaded (#{name})".white)
+        :skipped
+      end
+
+      # Forced re-downloads keep the existing name, so an edited caption
+      # doesn't leave a second copy under a new slug.
+      def existing_base(id)
+        @force ? @archive&.base_for(id) : nil
+      end
+
+      def record(id, base)
+        @archive&.add(id, base)
+        :downloaded
       end
 
       def normalize_api_video(raw)

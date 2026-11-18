@@ -41,7 +41,7 @@ bootleg PLATFORM COMMAND [options]
 Run `bootleg PLATFORM --help` for options. Typical cross-post, TikTok to YouTube:
 
 ```bash
-bootleg tiktok list https://www.tiktok.com/@someuser | xargs bootleg tiktok download
+bootleg tiktok download https://www.tiktok.com/@someuser   # whatever is new
 bootleg youtube schedule picks.txt --start 2026-12-01 --dir batches/2026-12
 bootleg youtube upload batches/2026-12
 ```

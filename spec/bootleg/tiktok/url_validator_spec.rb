@@ -57,3 +57,16 @@ RSpec.describe Bootleg::Tiktok::UrlValidator do
     end
   end
 end
+
+RSpec.describe Bootleg::Tiktok::UrlValidator, ".post_id" do
+  it "reads the id from video and photo URLs" do
+    expect(described_class.post_id("https://www.tiktok.com/@u/video/7709487269995891981?lang=en"))
+      .to eq("7709487269995891981")
+    expect(described_class.post_id("https://www.tiktok.com/@u/photo/42")).to eq("42")
+  end
+
+  it "has none for short links and profiles" do
+    expect(described_class.post_id("https://vm.tiktok.com/ZMabc123/")).to be_nil
+    expect(described_class.post_id("https://www.tiktok.com/@u")).to be_nil
+  end
+end

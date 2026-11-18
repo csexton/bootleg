@@ -6,34 +6,43 @@ sidecar for each post. No account or login is needed.
 ## Commands
 
 ```bash
-# Download a video to the current directory
-bootleg tiktok download https://www.tiktok.com/@someuser/video/1234567890
+# Download whatever is new on a profile (its newest 15 posts)
+bootleg tiktok download https://www.tiktok.com/@someuser
 
-# Specify an output directory
-bootleg tiktok download --output-dir ~/Videos/tiktok https://www.tiktok.com/@someuser/video/1234567890
+# Look further back: 15 posts per page
+bootleg tiktok download --pages 10 https://www.tiktok.com/@someuser
 
-# Save sidecar as JSON instead of plain text
-bootleg tiktok download --json https://www.tiktok.com/@someuser/video/1234567890
+# Download specific posts (full or vm.tiktok.com short links)
+bootleg tiktok download https://www.tiktok.com/@someuser/video/1234567890 URL2 URL3
 
-# Download multiple URLs
-bootleg tiktok download URL1 URL2 URL3
+# Re-download posts you already have, refreshing their files and sidecars
+bootleg tiktok download --force https://www.tiktok.com/@someuser/video/1234567890
+bootleg tiktok download --force --pages 10 https://www.tiktok.com/@someuser
 
-# List video URLs for a profile (URLs to stdout, status to stderr)
-bootleg tiktok list https://www.tiktok.com/@someuser
+# Specify an output directory, or save sidecars as JSON
+bootleg tiktok download --output-dir ~/Videos/tiktok --json URL
 
-# Fetch more pages of a profile
+# List a profile's post URLs without downloading (URLs to stdout)
 bootleg tiktok list --pages 3 https://www.tiktok.com/@someuser
-
-# Archive a whole profile
-bootleg tiktok list --pages 10 https://www.tiktok.com/@someuser | xargs bootleg tiktok download
 
 # What's already downloaded: "date | video id | caption", newest first
 # (defaults to the configured output_dir)
-bootleg tiktok index ~/Videos/tiktok
+bootleg tiktok index
 ```
 
-The output directory is created automatically if it doesn't exist. `download`
-takes only video and photo URLs; pass profile URLs to `list`.
+The output directory is created automatically if it doesn't exist.
+
+### Skipping and refreshing
+
+`download` skips any post already in the output directory, matched by the
+video ID in its sidecar, so re-running it only fetches what's new. When the
+URL contains the ID, a skipped post costs no request at all; a short link is
+fetched once to learn its ID.
+
+`--force` re-downloads those posts instead. It writes over the existing files
+under their existing names, so a caption edited on TikTok doesn't leave a
+second copy under a new slug. It's how to fill in the `Audio:` line on sidecars
+downloaded before sounds were recorded.
 
 ## Output
 

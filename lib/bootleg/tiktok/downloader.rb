@@ -22,8 +22,9 @@ module Bootleg
         FileUtils.mkdir_p(@output_dir)
       end
 
-      def save_video(data, source_url)
-        base = unique_base(
+      # Returns the base path written. `base` overrides the generated name.
+      def save_video(data, source_url, base: nil)
+        base ||= unique_base(
           stem_path(data[:author_id], data[:create_time], data[:video_id],
                     description: data[:description]),
           data[:video_id]
@@ -33,10 +34,11 @@ module Bootleg
         write_binary(data[:video_url], path, source_url, cookies: data[:cookies])
         puts "  Saved: #{File.basename(path)}".green
         write_sidecar(base, data, source_url)
+        base
       end
 
-      def save_images(data, image_urls, source_url)
-        base = unique_base(
+      def save_images(data, image_urls, source_url, base: nil)
+        base ||= unique_base(
           stem_path(data[:author_id], data[:create_time], data[:media_id],
                     description: data[:description]),
           data[:media_id]
@@ -48,6 +50,7 @@ module Bootleg
           puts "  Saved: #{File.basename(path)}".green
         end
         write_sidecar(base, data, source_url)
+        base
       end
 
       private
