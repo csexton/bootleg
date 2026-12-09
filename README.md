@@ -38,7 +38,14 @@ bootleg PLATFORM COMMAND [options]
 | `tiktok` | `download`, `list`, `index` | [docs/tiktok.md](docs/tiktok.md) |
 | `youtube` | `auth`, `schedule`, `upload`, `update-descriptions`, `shorts` | [docs/youtube.md](docs/youtube.md) (includes Google Cloud setup) |
 
-Run `bootleg PLATFORM --help` for options. Typical cross-post, TikTok to YouTube:
+Run `bootleg PLATFORM --help` for options. To cross-post new TikToks to
+YouTube in one step, see [docs/sync.md](docs/sync.md):
+
+```bash
+bootleg sync --review   # download, schedule, and upload what's new
+```
+
+By hand, the same thing is:
 
 ```bash
 bootleg tiktok download https://www.tiktok.com/@someuser   # whatever is new
@@ -67,7 +74,8 @@ bin/console          # IRB with bootleg loaded
 ```
 
 Each platform is a namespace under `lib/bootleg/` with its own `CLI` class,
-registered in `Bootleg::CLI::PLATFORMS`.
+registered in `Bootleg::CLI::PLATFORMS`. `Bootleg::Sync` ties them together
+for `bootleg sync`.
 
 ## Credits
 

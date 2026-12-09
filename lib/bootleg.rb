@@ -2,6 +2,7 @@ require_relative "bootleg/version"
 require_relative "bootleg/error"
 require_relative "bootleg/tiktok"
 require_relative "bootleg/youtube"
+require_relative "bootleg/sync"
 require_relative "bootleg/cli"
 
 # Download, archive, and publish videos across social platforms. Each platform

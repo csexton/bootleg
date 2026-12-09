@@ -48,6 +48,9 @@ When a command says the login expired, run `bootleg youtube auth` again.
 
 ## Uploading a batch
 
+`bootleg sync` does all of this in one step; see [Sync](sync.md). The steps
+below are the manual way.
+
 A batch is a directory holding a `schedule.csv` and a `videos/` folder. After
 uploading, it also holds `uploads.json` (which rows are uploaded, as which
 video) and `upload.log`. Keep each batch in its own directory.

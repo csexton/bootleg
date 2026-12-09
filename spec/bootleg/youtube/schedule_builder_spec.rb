@@ -73,3 +73,44 @@ RSpec.describe Bootleg::Youtube::ScheduleBuilder do
       .to raise_error(Bootleg::Error, /not YYYY-MM-DD/)
   end
 end
+
+RSpec.describe Bootleg::Youtube::ScheduleBuilder, "#append" do
+  let(:config)    { Bootleg::Youtube::Config.new(category_id: "26", default_tags: %w[woodworking], publish_time: "19:00") }
+  let(:downloads) { File.join(output_dir, "downloads").tap { |d| FileUtils.mkdir_p(d) } }
+  let(:batch)     { File.join(output_dir, "batch") }
+  let(:builder)   { described_class.new(config, out: StringIO.new) }
+
+  def download(name, caption)
+    base = File.join(downloads, name)
+    File.write("#{base}.txt", "Title:       #{caption}\nVideo ID:    1\n")
+    File.write("#{base}.mp4", "video #{name}")
+    base
+  end
+
+  def addition(base, title, description, date)
+    described_class::Addition.new(base: base, title: title, description: description, date: Date.iso8601(date))
+  end
+
+  it "adds rows after the existing ones, leaving those untouched" do
+    a = download("u-2026-11-07-a", "A")
+    builder.build(described_class.parse_picks("#{a} | A"), dir: batch, start: "2026-12-01")
+    csv = File.join(batch, "schedule.csv")
+    edited = File.read(csv).sub(",A,", ",Hand-edited title,")
+    File.write(csv, edited)
+
+    b = download("u-2026-11-08-b", "B #original")
+    builder.append([addition(b, "Better B", "Edited B #edited", "2026-12-02")], dir: batch)
+
+    first, second = Bootleg::Youtube::Schedule.load(batch).entries
+    expect(first.title).to eq("Hand-edited title")
+    expect(second.to_h).to include(video_filename: "02-b.mp4", title: "Better B", description: "Edited B #edited",
+                                   tags: "edited,shorts", publish_date: "2026-12-02", publish_time: "19:00")
+    expect(File.read(File.join(batch, "videos", "02-b.mp4"))).to eq("video u-2026-11-08-b")
+  end
+
+  it "creates a new batch" do
+    a = download("u-2026-12-30-a", "A")
+    builder.append([addition(a, "A", "A", "2027-01-01")], dir: batch)
+    expect(Bootleg::Youtube::Schedule.load(batch).entries.map(&:video_filename)).to eq(["01-a.mp4"])
+  end
+end

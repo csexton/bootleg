@@ -6,11 +6,17 @@ module Bootleg
   module CLI
     PLATFORMS = {
       "tiktok"  => -> { Tiktok::CLI },
-      "youtube" => -> { Youtube::CLI }
+      "youtube" => -> { Youtube::CLI },
+      "sync"    => -> { Sync::CLI }
     }.freeze
 
 USAGE = <<~USAGE.freeze
   Usage: bootleg PLATFORM COMMAND [options]
+         bootleg sync [options]
+
+  Sync:
+      sync                    Download new TikToks, schedule the ones not yet on
+                              YouTube, and upload them (--review to check each)
 
   Platforms:
       tiktok      download    Download videos and photo posts
